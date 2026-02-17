@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Learning Firewall Settings</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        /* Options Specific Styles */
+        body {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .section {
+            background: var(--surface-color);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            border-bottom: 1px solid #444;
+            padding-bottom: 8px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            color: var(--primary-color);
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            color: #ccc;
+            font-size: 14px;
+        }
+
+        input[type="text"],
+        input[type="time"],
+        select {
+            width: 100%;
+            padding: 10px;
+            background: #1f1f1f;
+            border: 1px solid #444;
+            border-radius: 4px;
+            color: white;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: var(--primary-color);
+            outline: none;
+        }
+
+        .row {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            /* Fix for small screens */
+        }
+
+        .col {
+            flex: 1;
+            min-width: 150px;
+            /* Prevent squishing */
+        }
+
+        /* Days Selection */
+        .day-selector {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            /* Allow days to wrap */
+        }
+
+        .day-checkbox {
+            display: none;
+        }
+
+        .day-label {
+            padding: 8px 12px;
+            background: #333;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s;
+        }
+
+        /* Lists (Whitelist) */
+        .list-container {
+            max-height: 200px;
+            overflow-y: auto;
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 4px;
+            padding: 8px;
+        }
+
+        .list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px;
+            border-bottom: 1px solid #333;
+            font-size: 14px;
+        }
+
+        .list-item:last-child {
+            border-bottom: none;
+        }
+
+        .remove-btn {
+            color: var(--danger-color);
+            cursor: pointer;
+            font-size: 18px;
+            padding: 0 8px;
+        }
+
+        .add-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        /* Verification Status */
+        .verify-status {
+            font-size: 12px;
+            margin-top: 4px;
+            height: 20px;
+        }
+
+        .verify-success {
+            color: var(--success-color);
+        }
+
+        .verify-error {
+            color: var(--danger-color);
+        }
+
+        .info-banner {
+            background: rgba(62, 166, 255, 0.1);
+            border-left: 4px solid var(--primary-color);
+            padding: 10px;
+            margin-bottom: 16px;
+            font-size: 13px;
+            color: #ddd;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <div class="logo">
+            <span style="font-size: 24px;">YouTube Learning Firewall <span
+                    style="color: var(--primary-color); font-weight: bold;">+ AI</span></span>
+        </div>
+    </div>
+
+    <div id="saveNotification"
+        style="position: fixed; top: 20px; right: 20px; background: var(--success-color); color: white; padding: 10px 20px; border-radius: 4px; display: none; z-index: 1000;">
+        Settings Saved!
+    </div>
+
+    <div class="container" style="padding-top: 20px;">
+
+        <!-- General Settings -->
+        <div class="section">
+            <div class="section-header">
+                <span class="section-title">General</span>
+            </div>
+            <div class="info-banner" style="margin-bottom: 12px; font-size: 13px;">
+                Master control to instantly enable or disable the extension's filtering.
+            </div>
+            <div class="toggle-container" id="enableToggleOpts">
+                <span>Enable Extension</span>
+                <label class="switch">
+                    <input type="checkbox" id="optEnabled">
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </div>
+
+        <!-- Schedule -->
+        <div class="section">
+            <div class="section-header">
+                <span class="section-title">Learning Schedule</span>
+                <label class="switch">
+                    <input type="checkbox" id="scheduleEnabled">
+                    <span class="slider"></span>
+                </label>
+            </div>
+            <div class="info-banner" style="margin-bottom: 15px; font-size: 13px;">
+                Define specific hours/days when the Learning Mode is active (e.g., during work or study hours). Outside
+                these times, YouTube works normally.
+            </div>
+
+            <div class="row">
+                <div class="col form-group">
+                    <label>Start Time</label>
+                    <input type="time" id="startTime">
+                </div>
+                <div class="col form-group">
+                    <label>End Time</label>
+                    <input type="time" id="endTime">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Active Days</label>
+                <div class="day-selector">
+                    <label><input type="checkbox" class="day-checkbox" value="1"><span
+                            class="day-label">M</span></label>
+                    <label><input type="checkbox" class="day-checkbox" value="2"><span
+                            class="day-label">T</span></label>
+                    <label><input type="checkbox" class="day-checkbox" value="3"><span
+                            class="day-label">W</span></label>
+                    <label><input type="checkbox" class="day-checkbox" value="4"><span
+                            class="day-label">T</span></label>
+                    <label><input type="checkbox" class="day-checkbox" value="5"><span
+                            class="day-label">F</span></label>
+                    <label><input type="checkbox" class="day-checkbox" value="6"><span
+                            class="day-label">S</span></label>
+                    <label><input type="checkbox" class="day-checkbox" value="0"><span
+                            class="day-label">S</span></label>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Configuration -->
+        <div class="section">
+            <div class="section-header">
+                <span class="section-title">AI-Powered Filtering</span>
+                <label class="switch">
+                    <input type="checkbox" id="aiEnabled">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="info-banner">
+                <strong>Supercharge your filter:</strong> Uses advanced AI to analyze video content contextually. This
+                is significantly more accurate than keyword matching alone.
+            </div>
+
+            <div class="form-group">
+                <label for="aiProvider">AI Provider</label>
+                <select id="aiProvider">
+                    <option value="gemini">Google Gemini (Recommended)</option>
+                    <option value="openai">OpenAI (GPT-3.5/4)</option>
+                    <option value="groq">Groq (Fast Inference)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="aiModel">Model Name</label>
+                <input type="text" id="aiModel" placeholder="e.g. gumini-pro, gpt-3.5-turbo">
+                <div style="font-size: 11px; color: #888; margin-top: 4px;">Update this if the default model is
+                    deprecated or you want to use a newer version.</div>
+            </div>
+
+            <div class="form-group">
+                <label for="aiApiKey">API Key</label>
+                <div style="display: flex; gap: 10px;">
+                    <input type="password" id="aiApiKey" placeholder="Enter your API Key">
+                    <button id="verifyApiBtn" class="btn" style="width: auto;">Verify</button>
+                </div>
+                <div id="apiStatus" class="verify-status"></div>
+            </div>
+        </div>
+        <!-- Allowed Keywords -->
+        <div class="section">
+            <div class="section-header">
+                <span class="section-title">Allowed Keywords (Topics you want to see)</span>
+            </div>
+            <div class="info-banner" style="margin-bottom: 10px; font-size: 13px; line-height: 1.4;">
+                <strong>Mode A (Firewall):</strong> Only videos matching these topics will be shown.
+                <br>Add broad topics like "Coding", "History", "Science" to populate your feed.
+            </div>
+            <div class="list-toolbar"
+                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+                <label style="font-size: 12px; cursor: pointer;">
+                    <input type="checkbox" id="eduSelectAll"> Select All
+                </label>
+                <button id="eduDeleteBtn" class="btn btn-danger"
+                    style="width: auto; padding: 4px 8px; font-size: 11px;">Delete Selected</button>
+            </div>
+            <div class="list-container" id="eduKeywordsContainer" style="max-height: 200px;"></div>
+            <div class="add-row">
+                <input type="text" id="newEduKeyword" placeholder="Add allowed topic...">
+                <button id="addEduBtn" class="btn btn-primary" style="width: auto;">Add</button>
+            </div>
+        </div>
+
+        <!-- Blocked Keywords -->
+        <div class="section">
+            <div class="section-header">
+                <span class="section-title">Blocked Keywords (Strict Veto)</span>
+            </div>
+            <div class="info-banner" style="margin-bottom: 10px; font-size: 13px; line-height: 1.4;">
+                <strong>Strict Block:</strong> Any video containing these words will be hidden, even if it matches an
+                allowed topic.
+                <br>Use this to filter out specific distractions.
+            </div>
+            <div class="list-toolbar"
+                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+                <label style="font-size: 12px; cursor: pointer;">
+                    <input type="checkbox" id="entSelectAll"> Select All
+                </label>
+                <button id="entDeleteBtn" class="btn btn-danger"
+                    style="width: auto; padding: 4px 8px; font-size: 11px;">Delete Selected</button>
+            </div>
+            <div class="list-container" id="entKeywordsContainer" style="max-height: 200px;"></div>
+            <div class="add-row">
+                <input type="text" id="newEntKeyword" placeholder="Add blocked keyword...">
+                <button id="addEntBtn" class="btn btn-danger"
+                    style="width: auto; background-color: var(--danger-color);">Add</button>
+            </div>
+        </div>
+
+        <!-- Whitelist -->
+        <div class="section">
+            <div class="section-header">
+                <span class="section-title">Custom Whitelist (Always Allowed)</span>
+            </div>
+            <div class="info-banner" style="margin-bottom: 10px; font-size: 13px;">
+                Channels added here are <strong>always allowed</strong>, bypassing all keyword and AI checks. Use this
+                for your favorite educational creators.
+            </div>
+            <div class="list-container" id="whitelistContainer">
+                <!-- Items Injected Here -->
+            </div>
+            <div class="add-row">
+                <input type="text" id="newWhitelistItem" placeholder="Enter channel name to always allow...">
+                <button id="addWhitelistBtn" class="btn btn-primary" style="width: auto;">Add</button>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 10px; margin-top: 20px;">
+            <button id="saveAll" class="btn btn-primary" style="font-size: 16px; flex: 1;">Save All Settings</button>
+            <button id="restoreDefaults" class="btn btn-danger"
+                style="font-size: 16px; background-color: #666; border: 1px solid #555;">Restore Defaults</button>
+        </div>
+
+    </div>
+
+    <script src="config.js"></script>
+    <script src="storage.js"></script>
+    <script src="ai-filter.js"></script>
+    <script src="options.js"></script>
+</body>
+
+</html>
